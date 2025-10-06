@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}OAuth Authorization - Авторизация{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white text-center">
+                <h4><i class="fas fa-shield-alt me-2"></i>Запрос авторизации</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>{{ client_name }}</strong> запрашивает доступ к вашему аккаунту
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Запрашиваемые разрешения:</h6>
+                    <ul class="list-unstyled">
+                        {% if 'read' in scope %}
+                        <li><i class="fas fa-check text-success me-2"></i>Чтение информации профиля</li>
+                        {% endif %}
+                        {% if 'write' in scope %}
+                        <li><i class="fas fa-check text-success me-2"></i>Изменение информации профиля</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <form method="post" action="/oauth/authorize" enctype="application/x-www-form-urlencoded">
+                    <input type="hidden" name="client_id" value="{{ client_id }}">
+                    <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}">
+                    <input type="hidden" name="scope" value="{{ scope }}">
+                    {% if state %}
+                    <input type="hidden" name="state" value="{{ state }}">
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user me-2"></i>Имя пользователя
+                        </label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Пароль
+                        </label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="action" value="authorize" class="btn btn-success btn-lg">
+                            <i class="fas fa-check me-2"></i>Разрешить доступ
+                        </button>
+                        <button type="submit" name="action" value="deny" class="btn btn-outline-danger">
+                            <i class="fas fa-times me-2"></i>Отклонить
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-4 text-center">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt me-1"></i>
+                        Ваши данные защищены и будут переданы только с вашего согласия
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-3">
+            <small class="text-white">
+                <i class="fas fa-arrow-left me-1"></i>
+                <a href="/" class="text-white">Вернуться на главную</a>
+            </small>
+        </div>
+    </div>
+</div>
+
+<script>
+// Автофокус на поле имени пользователя
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('username').focus();
+});
+
+// Обработка формы с валидацией
+document.querySelector('form').addEventListener('submit', function(e) {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    
+    if (!username || !password) {
+        e.preventDefault();
+        alert('Пожалуйста, заполните все поля');
+        return false;
+    }
+    
+    // Показываем индикатор загрузки
+    const submitBtn = e.submitter;
+    if (submitBtn && submitBtn.value === 'authorize') {
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Проверка...';
+        submitBtn.disabled = true;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "admin",
+      "email": "admin@example.com",
+      "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",
+      "full_name": "Administrator",
+      "is_active": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "username": "asdy",
+      "email": "a@m.r",
+      "full_name": "asdy",
+      "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$U+qdU0rp/X9vDWGstdYa4w$x6hlEPLpg9mFbtRoOeZAU05iZYolMVLpFxPOYiHR8KA",
+      "is_active": true,
+      "id": "2",
+      "created_at": "2025-10-05T06:56:19.339044Z"
+    },
+    {
+      "username": "sme",
+      "email": "sme@gmail.com",
+      "full_name": "sme",
+      "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$yBmDcG5tTUmJMSbkfO+9Fw$y1GFPfwDhgmSkPIaCWP/OWYBxbujze83uBWaKzifHxc",
+      "is_active": true,
+      "id": "3",
+      "created_at": "2025-10-06T09:06:12.188479Z"
+    }
+  ]
+}

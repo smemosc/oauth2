@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль - Target Site{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-user-circle text-primary me-2"></i>
+                Профиль пользователя
+            </h2>
+            <a href="/" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад
+            </a>
+        </div>
+
+        <!-- User Information Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>
+                    Информация о пользователе
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Имя пользователя:</label>
+                            <p class="form-control-plaintext">{{ user.username }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email:</label>
+                            <p class="form-control-plaintext">{{ user.email }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Полное имя:</label>
+                            <p class="form-control-plaintext">{{ user.full_name or 'Не указано' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Статус аккаунта:</label>
+                            <p class="form-control-plaintext">
+                                {% if user.is_active %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    Активен
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-times-circle me-1"></i>
+                                    Неактивен
+                                </span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">ID пользователя:</label>
+                            <p class="form-control-plaintext">
+                                <code>{{ user.sub }}</code>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Token Information Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-key me-2"></i>
+                    Информация о токенах
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Access Token:</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control font-monospace" 
+                                       id="accessToken" value="{{ user.tokens.access_token }}" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="toggleTokenVisibility('accessToken')">
+                                    <i class="fas fa-eye" id="accessTokenIcon"></i>
+                                </button>
+                                <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('{{ user.tokens.access_token }}')">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Refresh Token:</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control font-monospace" 
+                                       id="refreshToken" value="{{ user.tokens.refresh_token }}" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="toggleTokenVisibility('refreshToken')">
+                                    <i class="fas fa-eye" id="refreshTokenIcon"></i>
+                                </button>
+                                <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('{{ user.tokens.refresh_token }}')">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Тип токена:</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-secondary">{{ user.tokens.token_type }}</span>
+                            </p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Истекает через:</label>
+                            <p class="form-control-plaintext">
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ user.tokens.expires_in }} секунд
+                                </span>
+                            </p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Области доступа:</label>
+                            <p class="form-control-plaintext">
+                                {% if user.tokens.scope %}
+                                    {% for scope in user.tokens.scope.split(' ') %}
+                                    <span class="badge bg-primary me-1">{{ scope }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                <span class="text-muted">Не указаны</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button onclick="refreshToken()" class="btn btn-success me-2">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Обновить токен
+                    </button>
+                    <button onclick="testApiCall()" class="btn btn-outline-info me-2">
+                        <i class="fas fa-flask me-1"></i>
+                        Тестовый API вызов
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Test Results -->
+        <div class="card" id="apiTestCard" style="display: none;">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-flask me-2"></i>
+                    Результат API вызова
+                </h5>
+            </div>
+            <div class="card-body">
+                <pre id="apiTestResult" class="bg-light p-3 rounded"></pre>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>
+                    Действия
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="/" class="btn btn-primary">
+                        <i class="fas fa-home me-1"></i>
+                        На главную
+                    </a>
+                    <button onclick="refreshToken()" class="btn btn-outline-success">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Обновить токен
+                    </button>
+                    <a href="/logout" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt me-1"></i>
+                        Выйти
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p class="mb-0" id="loadingText">Выполнение операции...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleTokenVisibility(tokenId) {
+    const tokenInput = document.getElementById(tokenId);
+    const icon = document.getElementById(tokenId + 'Icon');
+    
+    if (tokenInput.type === 'password') {
+        tokenInput.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        tokenInput.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showAlert('success', 'Токен скопирован в буфер обмена!');
+    }).catch(err => {
+        showAlert('danger', 'Ошибка копирования: ' + err.message);
+    });
+}
+
+function refreshToken() {
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    document.getElementById('loadingText').textContent = 'Обновление токена...';
+    loadingModal.show();
+    
+    fetch('/refresh-token', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Ошибка обновления токена');
+        }
+        return response.json();
+    })
+    .then(data => {
+        loadingModal.hide();
+        showAlert('success', 'Токен успешно обновлен!');
+        
+        // Перезагружаем страницу через 1 секунду
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    })
+    .catch(error => {
+        loadingModal.hide();
+        showAlert('danger', 'Ошибка обновления токена: ' + error.message);
+    });
+}
+
+function testApiCall() {
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    document.getElementById('loadingText').textContent = 'Выполнение API вызова...';
+    loadingModal.show();
+    
+    fetch('/api/user-info', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Ошибка API вызова');
+        }
+        return response.json();
+    })
+    .then(data => {
+        loadingModal.hide();
+        
+        // Показываем результат
+        document.getElementById('apiTestResult').textContent = JSON.stringify(data, null, 2);
+        document.getElementById('apiTestCard').style.display = 'block';
+        
+        // Прокручиваем к результату
+        document.getElementById('apiTestCard').scrollIntoView({ behavior: 'smooth' });
+        
+        showAlert('success', 'API вызов выполнен успешно!');
+    })
+    .catch(error => {
+        loadingModal.hide();
+        showAlert('danger', 'Ошибка API вызова: ' + error.message);
+    });
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Вставляем уведомление в начало контейнера
+    const container = document.querySelector('main.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Автоматически скрываем через 5 секунд
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

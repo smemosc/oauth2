@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Target Site{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Welcome Section -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-globe text-primary me-3"></i>
+                Target Site
+            </h1>
+            <p class="lead text-muted">
+                Демонстрация OAuth 2.0 клиента, использующего внешний провайдер авторизации
+            </p>
+        </div>
+
+        {% if user %}
+        <!-- Authenticated User Section -->
+        <div class="card border-success mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Успешная авторизация
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-success">Информация о пользователе:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Имя пользователя:</strong> {{ user.username }}</li>
+                                <li><strong>Email:</strong> {{ user.email }}</li>
+                                <li><strong>Полное имя:</strong> {{ user.full_name or 'Не указано' }}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-info">Токены:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Access Token:</strong> 
+                                <code class="small">{{ user.tokens.access_token[:20] }}...</code>
+                            </li>
+                            <li><strong>Тип токена:</strong> {{ user.tokens.token_type }}</li>
+                            <li><strong>Истекает через:</strong> {{ user.tokens.expires_in }} сек</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <a href="/profile" class="btn btn-primary me-2">
+                        <i class="fas fa-user me-1"></i>
+                        Просмотреть профиль
+                    </a>
+                    <button onclick="refreshToken()" class="btn btn-outline-info me-2">
+                        <i class="fas fa-sync-alt me-1"></i>
+                        Обновить токен
+                    </button>
+                    <a href="/logout" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt me-1"></i>
+                        Выйти
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Not Authenticated Section -->
+        <div class="card border-warning mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Требуется авторизация
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="mb-4">
+                    Для доступа к защищенным ресурсам необходимо пройти авторизацию через OAuth провайдер.
+                </p>
+                <a href="/login" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Войти через OAuth
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p class="mb-0">Обновление токена...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function refreshToken() {
+    // Показываем модальное окно загрузки
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+    
+    fetch('/refresh-token', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Ошибка обновления токена');
+        }
+        return response.json();
+    })
+    .then(data => {
+        loadingModal.hide();
+        
+        // Показываем уведомление об успехе
+        showAlert('success', 'Токен успешно обновлен!');
+        
+        // Перезагружаем страницу через 1 секунду
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    })
+    .catch(error => {
+        loadingModal.hide();
+        showAlert('danger', 'Ошибка обновления токена: ' + error.message);
+    });
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Вставляем уведомление в начало контейнера
+    const container = document.querySelector('main.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Автоматически скрываем через 5 секунд
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Ошибка - Target Site{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <!-- Error Card -->
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white text-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Произошла ошибка
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-times-circle text-danger" style="font-size: 4rem;"></i>
+                </div>
+                
+                <h5 class="text-danger mb-3">{{ error }}</h5>
+                
+                {% if error_description %}
+                <div class="alert alert-light border" role="alert">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Подробности:
+                    </h6>
+                    <p class="mb-0">{{ error_description }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="mt-4">
+                    <a href="/" class="btn btn-primary me-2">
+                        <i class="fas fa-home me-1"></i>
+                        На главную
+                    </a>
+                    <a href="/login" class="btn btn-outline-primary">
+                        <i class="fas fa-sign-in-alt me-1"></i>
+                        Попробовать снова
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Troubleshooting Tips -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Возможные решения
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Убедитесь, что провайдер авторизации запущен на порту 8000
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Проверьте правильность учетных данных
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Попробуйте очистить cookies и повторить авторизацию
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Убедитесь, что все сервисы доступны
+                    </li>
+                </ul>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Если проблема повторяется, обратитесь к администратору системы.
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Technical Information -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>
+                    Техническая информация
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <small class="text-muted">
+                            <strong>Время:</strong><br>
+                            <span id="errorTime"></span>
+                        </small>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted">
+                            <strong>URL:</strong><br>
+                            <code class="small">{{ request.url }}</code>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Отображаем текущее время
+document.getElementById('errorTime').textContent = new Date().toLocaleString('ru-RU');
+
+// Автоматическое перенаправление через 30 секунд (опционально)
+// setTimeout(() => {
+//     window.location.href = '/';
+// }, 30000);
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}OAuth Authorization Provider - Главная{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body text-center p-5">
+                <h1 class="card-title mb-4">
+                    <i class="fas fa-shield-alt text-primary me-3"></i>
+                    OAuth Authorization Provider
+                </h1>
+                <p class="card-text lead mb-4">
+                    Добро пожаловать в провайдер авторизации для дипломного проекта.
+                    Этот сервис предоставляет OAuth 2.0 авторизацию для сторонних приложений.
+                </p>
+                
+                <div class="row mt-5">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-user-plus text-primary"></i>
+                                    Регистрация
+                                </h5>
+                                <p class="card-text">Создайте новый аккаунт для доступа к системе</p>
+                                <button class="btn btn-primary" onclick="showRegisterForm()">Регистрация</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 border-success">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-sign-in-alt text-success"></i>
+                                    Вход
+                                </h5>
+                                <p class="card-text">Войдите в существующий аккаунт</p>
+                                <button class="btn btn-success" onclick="showLoginForm()">Войти</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <h4>Возможности системы:</h4>
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <i class="fas fa-key fa-2x text-primary mb-2"></i>
+                            <h6>JWT Токены</h6>
+                            <small class="text-muted">Безопасные токены доступа с ограниченным сроком жизни</small>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-sync-alt fa-2x text-success mb-2"></i>
+                            <h6>Refresh Токены</h6>
+                            <small class="text-muted">Автоматическое обновление токенов доступа</small>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-shield-alt fa-2x text-info mb-2"></i>
+                            <h6>OAuth 2.0</h6>
+                            <small class="text-muted">Стандартный протокол авторизации</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно регистрации -->
+<div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Регистрация</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="mb-3">
+                        <label for="regUsername" class="form-label">Имя пользователя</label>
+                        <input type="text" class="form-control" id="regUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="regEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="regEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="regFullName" class="form-label">Полное имя</label>
+                        <input type="text" class="form-control" id="regFullName">
+                    </div>
+                    <div class="mb-3">
+                        <label for="regPassword" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="regPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="register()">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно входа -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Вход в систему</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="loginUsername" class="form-label">Имя пользователя</label>
+                        <input type="text" class="form-control" id="loginUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="loginPassword" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-success" onclick="login()">Войти</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showRegisterForm() {
+    new bootstrap.Modal(document.getElementById('registerModal')).show();
+}
+
+function showLoginForm() {
+    new bootstrap.Modal(document.getElementById('loginModal')).show();
+}
+
+async function register() {
+    const username = document.getElementById('regUsername').value;
+    const email = document.getElementById('regEmail').value;
+    const fullName = document.getElementById('regFullName').value;
+    const password = document.getElementById('regPassword').value;
+
+    try {
+        const response = await fetch('/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                username: username,
+                email: email,
+                full_name: fullName,
+                password: password
+            })
+        });
+
+        if (response.ok) {
+            const user = await response.json();
+            alert('Регистрация успешна! Теперь вы можете войти в систему.');
+            bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+            document.getElementById('registerForm').reset();
+        } else {
+            const error = await response.json();
+            alert('Ошибка регистрации: ' + error.detail);
+        }
+    } catch (error) {
+        alert('Ошибка сети: ' + error.message);
+    }
+}
+
+async function login() {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+        const response = await fetch('/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
+
+        if (response.ok) {
+            const tokens = await response.json();
+            localStorage.setItem('access_token', tokens.access_token);
+            localStorage.setItem('refresh_token', tokens.refresh_token);
+            alert('Вход выполнен успешно!');
+            bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+            document.getElementById('loginForm').reset();
+            
+            // Показываем информацию о пользователе
+            showUserInfo();
+        } else {
+            const error = await response.json();
+            alert('Ошибка входа: ' + error.detail);
+        }
+    } catch (error) {
+        alert('Ошибка сети: ' + error.message);
+    }
+}
+
+async function showUserInfo() {
+    const token = localStorage.getItem('access_token');
+    if (!token) return;
+
+    try {
+        const response = await fetch('/me', {
+            headers: {
+                'Authorization': 'Bearer ' + token
+            }
+        });
+
+        if (response.ok) {
+            const user = await response.json();
+            alert(`Добро пожаловать, ${user.full_name || user.username}!`);
+        }
+    } catch (error) {
+        console.error('Ошибка получения информации о пользователе:', error);
+    }
+}
+</script>
+{% endblock %}
